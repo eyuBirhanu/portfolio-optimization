@@ -61,8 +61,3 @@ jupyter notebook notebooks/02_TS_Forecasting.ipynb
 Contributors
 Financial Analyst Team at GMF Investments
 
-
-git commit -m "Interim Submission: Completed EDA, Stationarity tests, and implemented ARIMA model prototype"
-
-# 4. Push to your main branch
-git push origin main
