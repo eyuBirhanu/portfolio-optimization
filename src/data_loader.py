@@ -1,3 +1,4 @@
+# File: src/data_loader.py
 import yfinance as yf
 import pandas as pd
 import os
@@ -9,8 +10,9 @@ class DataLoader:
         self.end_date = end_date
 
     def fetch_data(self):
-        """Fetches data from YFinance."""
-        print(f"Fetching data for {self.tickers}...")
+        """Downloads data from Yahoo Finance"""
+        print(f"Downloading data for: {self.tickers}...")
+        # We use group_by='ticker' to structure the data nicely
         data = yf.download(
             self.tickers, 
             start=self.start_date, 
@@ -20,25 +22,22 @@ class DataLoader:
         )
         return data
 
-    def clean_data(self, df):
-        """
-        Cleans data: handles missing values and ensures correct types.
-        Note: YFinance returns a MultiIndex. We need to flatten it or handle per ticker.
-        """
-        # Forward fill to handle missing trading days
-        df.ffill(inplace=True)
-        df.bfill(inplace=True)
-        return df
-
     def save_data(self, df, path="data/processed/financial_data.csv"):
-        """Saves processed data to CSV."""
+        """Saves the downloaded data to a CSV file"""
+        # Create the directory if it doesn't exist
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        
+        # Save to CSV
         df.to_csv(path)
-        print(f"Data saved to {path}")
+        print(f"✅ Success! Data saved to: {path}")
 
 if __name__ == "__main__":
-    # Test execution
-    loader = DataLoader(['TSLA', 'BND', 'SPY'], '2015-01-01', '2026-01-15')
+    # Define the assets and dates requested in the prompt
+    tickers = ['TSLA', 'BND', 'SPY']
+    start = '2015-01-01'
+    end = '2026-01-15'
+
+    # Run the loader
+    loader = DataLoader(tickers, start, end)
     raw_data = loader.fetch_data()
-    clean_data = loader.clean_data(raw_data)
-    loader.save_data(clean_data)
+    loader.save_data(raw_data)
