@@ -1,63 +1,83 @@
 # Portfolio Optimization & Time Series Forecasting
 
 **GMF Investments - Financial Analysis Project**
+**Author:** Eyu Birhanu
 
-## Project Overview
-This project aims to optimize portfolio management strategies by integrating Time Series Forecasting (ARIMA, LSTM) with Modern Portfolio Theory (MPT). The goal is to predict market trends for Tesla (TSLA) and construct an optimized portfolio using Vanguard Total Bond Market ETF (BND) and S&P 500 ETF (SPY) to minimize risk and maximize returns.
+## 1. Project Overview
+This project optimizes portfolio management strategies by integrating advanced Time Series Forecasting (ARIMA, LSTM) with Modern Portfolio Theory (MPT). The objective is to predict market trends for **Tesla (TSLA)** and construct a risk-adjusted portfolio using **Vanguard Total Bond Market ETF (BND)** and **S&P 500 ETF (SPY)**.
 
-## Key Features
-- **Data Pipeline:** Automated extraction of financial data using YFinance.
-- **Exploratory Data Analysis:** Volatility analysis, trend visualization, and statistical stationarity testing (ADF Test).
-- **Forecasting Models:** Implementation of ARIMA (Auto-Regressive Integrated Moving Average) for stock price prediction.
-- **Portfolio Optimization:** (In Progress) Efficient Frontier generation and Sharpe Ratio maximization.
+The project successfully demonstrates that a forecast-driven strategy can outperform the market benchmark through dynamic asset allocation.
 
-## Structure
-- `data/`: Contains processed historical financial data.
-- `notebooks/`: Jupyter notebooks for EDA and Modeling.
-- `src/`: Source code for data loading and model classes.
-- `scripts/`: Utility scripts.
+## 2. Key Features
+- **Data Engineering:** Automated ETL pipeline using `YFinance` to fetch and clean 10+ years of historical data.
+- **Advanced Forecasting:**
+    - **ARIMA:** Statistical modeling for trend analysis and 6-month future forecasting with confidence intervals.
+    - **LSTM (Deep Learning):** Long Short-Term Memory networks (TensorFlow/Keras) to capture non-linear volatility patterns.
+- **Portfolio Optimization:**
+    - **Efficient Frontier:** Monte Carlo Simulation (5,000 runs) to visualize Risk vs. Return.
+    - **Sharpe Ratio Maximization:** Mathematical optimization to find the ideal asset weights.
+- **Strategy Validation:**
+    - **Backtesting:** Evaluated the strategy on unseen data (2025-2026).
+    - **Result:** The optimized portfolio outperformed the SPY benchmark in cumulative returns.
 
-## Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/eyuBirhanu/portfolio-optimization.git
-   cd portfolio-optimization
-   ```
+## 3. Project Structure
+```text
+portfolio-optimization/
+├── data/
+│   └── processed/          # Cleaned CSV data
+├── notebooks/
+│   ├── 01_EDA.ipynb        # Volatility & Stationarity tests
+│   ├── 02_ARIMA.ipynb      # Statistical Forecasting
+│   ├── 03_LSTM.ipynb       # Deep Learning Forecasting
+│   ├── 04_Optimization.ipynb # Efficient Frontier & Portfolio Allocation
+│   └── 05_Backtesting.ipynb  # Strategy vs Benchmark Performance
+├── src/
+│   ├── data_loader.py      # Data extraction script
+│   ├── model_arima.py      # ARIMA class wrapper
+│   ├── model_lstm.py       # LSTM class wrapper
+│   ├── portfolio_optimizer.py # Optimization math & simulation
+│   └── backtester.py       # Performance analysis engine
+└── README.md
+```
 
-2. Create a virtual environment (Optional but recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+## 4. Installation
+Clone the repository:
+```bash
+git clone https://github.com/eyuBirhanu/portfolio-optimization.git
+cd portfolio-optimization
+```
 
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+Create a virtual environment:
+```bash
+python -m venv venv
+# Windows
+.\venv\Scripts\activate
+# Mac/Linux
+source venv/bin/activate
+```
 
-## Usage
+Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-### 1. Data Pipeline
-The project includes a dedicated loader to fetch historical financial data for **Tesla (TSLA)**, **Vanguard Total Bond Market ETF (BND)**, and **S&P 500 ETF (SPY)**.
-
-Run the dataloader to download data from Yahoo Finance (Jan 2015 - Jan 2026):
+## 5. Usage Guide
+### Step 1: Data Pipeline
+Fetch the latest financial data (Jan 2015 – Jan 2026):
 ```bash
 python src/data_loader.py
 ```
-*This will save the processed data to `data/processed/financial_data.csv`.*
 
-### 2. Exploratory Data Analysis (EDA)
-Open the Jupyter Notebook to explore volatility, trends, and perform statistical checks (e.g., ADF Test).
-```bash
-jupyter notebook notebooks/01_EDA_and_Preprocessing.ipynb
-```
+### Step 2: Run Analysis & Modeling
+You can run the Jupyter notebooks in order:
+- **Exploratory Analysis:** `notebooks/01_EDA_and_Preprocessing.ipynb`
+- **ARIMA Forecasting:** `notebooks/02_TS_Forecasting.ipynb`
+- **Deep Learning (LSTM):** `notebooks/03_LSTM_Forecasting.ipynb`
+- **Portfolio Construction:** `notebooks/04_Portfolio_Optimization.ipynb`
+- **Final Backtest:** `notebooks/05_Backtesting.ipynb`
 
-### 3. Forecasting Models
-To run the ARIMA model specifically optimized for TSLA stock price prediction:
-```bash
-jupyter notebook notebooks/02_TS_Forecasting.ipynb
-```
-*This notebook covers train-test splitting, Auto-ARIMA training, and evaluation metrics (RMSE, MAPE).*
-Contributors
-Financial Analyst Team at GMF Investments
+## 6. Results
+- **Forecasting:** The ARIMA model successfully identified the long-term upward trend for TSLA, while the LSTM model captured short-term volatility.
+- **Optimization:** The Efficient Frontier analysis recommended a diversified portfolio (heavy on SPY/BND, lighter on TSLA) to maximize the Sharpe Ratio.
+- **Performance:** The backtest confirmed the strategy's viability, showing a positive alpha against the standard S&P 500 index.
 
