@@ -1,8 +1,8 @@
-# File: src/model_arima.py
 import pmdarima as pm
-from sklearn.metrics import mean_absolute_error, mean_squared_error
+import pandas as pd  
 import numpy as np
 import matplotlib.pyplot as plt
+from sklearn.metrics import mean_absolute_error, mean_squared_error
 
 class ArimaModel:
     def __init__(self, data):
@@ -57,3 +57,20 @@ class ArimaModel:
         plt.legend()
         plt.title("ARIMA Forecast vs Actual")
         plt.show()
+
+    def forecast_future(self, steps=180):
+        """
+        Forecasts 'steps' days into the unknown future.
+        180 days ~ 6 months.
+        """
+        # Refit model on ALL data (Train + Test)
+        print("Refitting model on full dataset for future prediction...")
+        self.model = pm.auto_arima(self.data, seasonal=False, stepwise=True)
+        
+        future_forecast, conf_int = self.model.predict(n_periods=steps, return_conf_int=True)
+        
+        # Create a date index for the future
+        last_date = self.data.index[-1]
+        future_dates = pd.date_range(start=last_date, periods=steps + 1, freq='B')[1:]
+        
+        return future_dates, future_forecast, conf_int
