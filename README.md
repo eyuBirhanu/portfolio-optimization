@@ -1,83 +1,31 @@
-# Portfolio Optimization & Time Series Forecasting
+# Portfolio Optimization and Forecasting
 
-**GMF Investments - Financial Analysis Project**
-**Author:** Eyu Birhanu
+Forecasts Tesla's share price with ARIMA and LSTM, then builds a portfolio of TSLA, SPY and BND with the best Sharpe ratio and tests it on unseen data.
 
-## 1. Project Overview
-This project optimizes portfolio management strategies by integrating advanced Time Series Forecasting (ARIMA, LSTM) with Modern Portfolio Theory (MPT). The objective is to predict market trends for **Tesla (TSLA)** and construct a risk-adjusted portfolio using **Vanguard Total Bond Market ETF (BND)** and **S&P 500 ETF (SPY)**.
+Built during the 10 Academy AI & Data Engineering fellowship. A learning project, not investment advice.
 
-The project successfully demonstrates that a forecast-driven strategy can outperform the market benchmark through dynamic asset allocation.
+## Results
 
-## 2. Key Features
-- **Data Engineering:** Automated ETL pipeline using `YFinance` to fetch and clean 10+ years of historical data.
-- **Advanced Forecasting:**
-    - **ARIMA:** Statistical modeling for trend analysis and 6-month future forecasting with confidence intervals.
-    - **LSTM (Deep Learning):** Long Short-Term Memory networks (TensorFlow/Keras) to capture non-linear volatility patterns.
-- **Portfolio Optimization:**
-    - **Efficient Frontier:** Monte Carlo Simulation (5,000 runs) to visualize Risk vs. Return.
-    - **Sharpe Ratio Maximization:** Mathematical optimization to find the ideal asset weights.
-- **Strategy Validation:**
-    - **Backtesting:** Evaluated the strategy on unseen data (2025-2026).
-    - **Result:** The optimized portfolio outperformed the SPY benchmark in cumulative returns.
+| | |
+|---|---|
+| Weights from 2015–2024 data | 64% SPY, 36% TSLA, 0% BND |
+| Backtest, Jan 2025 – Jan 2026 | +18.99% total return |
 
-## 3. Project Structure
-```text
-portfolio-optimization/
-├── data/
-│   └── processed/          # Cleaned CSV data
-├── notebooks/
-│   ├── 01_EDA.ipynb        # Volatility & Stationarity tests
-│   ├── 02_ARIMA.ipynb      # Statistical Forecasting
-│   ├── 03_LSTM.ipynb       # Deep Learning Forecasting
-│   ├── 04_Optimization.ipynb # Efficient Frontier & Portfolio Allocation
-│   └── 05_Backtesting.ipynb  # Strategy vs Benchmark Performance
-├── src/
-│   ├── data_loader.py      # Data extraction script
-│   ├── model_arima.py      # ARIMA class wrapper
-│   ├── model_lstm.py       # LSTM class wrapper
-│   ├── portfolio_optimizer.py # Optimization math & simulation
-│   └── backtester.py       # Performance analysis engine
-└── README.md
-```
+**Read this with care:** it covers one year, ignores trading costs, and uses fixed weights. More than a third is in one volatile stock, so it carries more risk than the index.
 
-## 4. Installation
-Clone the repository:
+## Run it
+
 ```bash
 git clone https://github.com/eyuBirhanu/portfolio-optimization.git
 cd portfolio-optimization
-```
-
-Create a virtual environment:
-```bash
-python -m venv venv
-# Windows
-.\venv\Scripts\activate
-# Mac/Linux
-source venv/bin/activate
-```
-
-Install dependencies:
-```bash
 pip install -r requirements.txt
-```
-
-## 5. Usage Guide
-### Step 1: Data Pipeline
-Fetch the latest financial data (Jan 2015 – Jan 2026):
-```bash
 python src/data_loader.py
 ```
 
-### Step 2: Run Analysis & Modeling
-You can run the Jupyter notebooks in order:
-- **Exploratory Analysis:** `notebooks/01_EDA_and_Preprocessing.ipynb`
-- **ARIMA Forecasting:** `notebooks/02_TS_Forecasting.ipynb`
-- **Deep Learning (LSTM):** `notebooks/03_LSTM_Forecasting.ipynb`
-- **Portfolio Construction:** `notebooks/04_Portfolio_Optimization.ipynb`
-- **Final Backtest:** `notebooks/05_Backtesting.ipynb`
+Then open the notebooks in order:
 
-## 6. Results
-- **Forecasting:** The ARIMA model successfully identified the long-term upward trend for TSLA, while the LSTM model captured short-term volatility.
-- **Optimization:** The Efficient Frontier analysis recommended a diversified portfolio (heavy on SPY/BND, lighter on TSLA) to maximize the Sharpe Ratio.
-- **Performance:** The backtest confirmed the strategy's viability, showing a positive alpha against the standard S&P 500 index.
-
+1. `01_EDA_and_Preprocessing.ipynb`
+2. `02_TS_Forecasting.ipynb`
+3. `03_LSTM_Forecasting.ipynb`
+4. `04_Portfolio_Optimization.ipynb`
+5. `05_Backtesting.ipynb`
