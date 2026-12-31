@@ -1,8 +1,8 @@
 import pmdarima as pm
 import pandas as pd  
-import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+from src.metrics import forecast_errors
 
 class ArimaModel:
     def __init__(self, data):
@@ -26,7 +26,7 @@ class ArimaModel:
         """
         print("Finding optimal ARIMA parameters...")
         self.model = pm.auto_arima(
-            self.train,
+            self.train.to_numpy(),  # trading days have gaps, so the dates are left out
             seasonal=seasonal,
             m=m,
             stepwise=True,
@@ -38,15 +38,12 @@ class ArimaModel:
     def evaluate(self):
         forecast, conf_int = self.model.predict(n_periods=len(self.test), return_conf_int=True)
         
-        mae = mean_absolute_error(self.test, forecast)
-        rmse = np.sqrt(mean_squared_error(self.test, forecast))
-        mape = np.mean(np.abs(forecast - self.test) / np.abs(self.test)) * 100
+        errors = forecast_errors(self.test, forecast)
 
-        print(f"MAE: {mae:.2f}")
-        print(f"RMSE: {rmse:.2f}")
-        print(f"MAPE: {mape:.2f}%")
-        
-        return forecast, conf_int, mae, rmse, mape
+        for name, value in errors.items():
+            print(f"{name}: {value:.2f}")
+
+        return forecast, conf_int, errors
 
     def plot_forecast(self, forecast, conf_int):
         plt.figure(figsize=(12,6))
@@ -65,7 +62,7 @@ class ArimaModel:
         """
         # Refit model on ALL data (Train + Test)
         print("Refitting model on full dataset for future prediction...")
-        self.model = pm.auto_arima(self.data, seasonal=False, stepwise=True)
+        self.model = pm.auto_arima(self.data.to_numpy(), seasonal=False, stepwise=True)
         
         future_forecast, conf_int = self.model.predict(n_periods=steps, return_conf_int=True)
         

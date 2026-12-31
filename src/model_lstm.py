@@ -1,5 +1,4 @@
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.preprocessing import MinMaxScaler
 from tensorflow.keras.models import Sequential
@@ -15,7 +14,6 @@ class LSTMModel:
         self.raw_data = data.values.reshape(-1, 1)
         self.look_back = look_back
         self.scaler = MinMaxScaler(feature_range=(0, 1))
-        self.scaled_data = self.scaler.fit_transform(self.raw_data)
         self.model = None
 
     def create_sequences(self, dataset):
@@ -27,9 +25,13 @@ class LSTMModel:
 
     def prepare_data(self, test_size=0.2):
         """Splits data into train/test sequences"""
-        train_size = int(len(self.scaled_data) * (1 - test_size))
-        train_data = self.scaled_data[:train_size]
-        test_data = self.scaled_data[train_size - self.look_back:]
+        self.train_size = int(len(self.raw_data) * (1 - test_size))
+        # Learn the price range from the training part only, so the model
+        # gets no hint about later prices.
+        self.scaler.fit(self.raw_data[:self.train_size])
+        scaled = self.scaler.transform(self.raw_data)
+        train_data = scaled[:self.train_size]
+        test_data = scaled[self.train_size - self.look_back:]
 
         self.X_train, self.y_train = self.create_sequences(train_data)
         self.X_test, self.y_test = self.create_sequences(test_data)
@@ -58,22 +60,21 @@ class LSTMModel:
             self.X_train, self.y_train,
             batch_size=batch_size,
             epochs=epochs,
-            validation_data=(self.X_test, self.y_test),
-            verbose=1
+            validation_split=0.1,  # the last 10% of the training period
+            verbose=0
         )
         return history
 
     def evaluate(self):
         """Generates predictions and inverse transforms them to real prices"""
-        predictions = self.model.predict(self.X_test)
+        predictions = self.model.predict(self.X_test, verbose=0)
         predictions = self.scaler.inverse_transform(predictions)
         
-        # Get actual values for comparison
-        # We need to slice the original data to match the test set timeframe
-        train_size = int(len(self.raw_data) * 0.8) # Assuming 0.2 split
-        actuals = self.raw_data[train_size:]
-        
-        return predictions, actuals
+        return predictions, self.raw_data[self.train_size:]
+
+    def previous_day_prices(self):
+        """The simplest forecast: tomorrow's price equals today's."""
+        return self.raw_data[self.train_size - 1:-1]
 
     def plot_predictions(self, predictions, actuals):
         plt.figure(figsize=(14, 7))
